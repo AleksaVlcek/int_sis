@@ -85,10 +85,7 @@ class DFSAgent(Agent):
 
         struct: list[tuple[State, State | None]] = [(start, None)]
         visited: set[State] = set()
-        path_map: dict[State, State | None] = {start: None}
-
-        if grid.is_goal(start):
-            return Path([start])
+        path_map: dict[State, State | None] = {}
 
         while struct:
             state, p = struct.pop()
@@ -98,14 +95,12 @@ class DFSAgent(Agent):
             visited.add(state)
             path_map[state] = p
 
+            if grid.is_goal(state):
+                return reconstruct_path(path_map, state)
+
             successors = grid.get_successors(state)
             self.stats.expanded += 1
             self.stats.generated += len(successors)
-
-            for child in successors:
-                if grid.is_goal(child):
-                    path_map[child] = state
-                    return reconstruct_path(path_map, child)
 
             for child in reversed(successors):
                 if child not in visited:
